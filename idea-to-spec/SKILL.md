@@ -5,6 +5,8 @@ description: Turn a rough feature idea or brief into a verified, implementation-
 
 # Idea to Spec
 
+**In T3 Code** (T3 tools such as `delegate_task` and `send_to_user` are available), read `references/t3.md` first. It replaces the critique agent, the playback delivery and the `gh issue create` step below.
+
 Turn a rough idea into a short, evidence-backed spec made only of decisions the user made or confirmed. It has four parts: starting point, goals and non-goals, constraints, and proof.
 
 ## Sequence
