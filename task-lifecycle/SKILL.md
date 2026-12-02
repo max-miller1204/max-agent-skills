@@ -5,6 +5,9 @@ description: 'The default path for shipping a repo change as a reviewed and veri
 
 # Task lifecycle: build, review, fix, verify, ship
 
+**In T3 Code** (T3 tools such as `delegate_task` and `pull_request_create` are available), read
+`references/t3.md` first. It replaces the `gh`, `claude -p` and `codex exec` commands named below.
+
 You are the orchestrator. You keep your own hands off the code: every hands-on step (build, review,
 fix, verify) runs in a subagent or process. You sequence them, report progress to the user, and
 **stop and ask the user before any merge**.
