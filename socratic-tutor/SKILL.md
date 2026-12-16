@@ -71,6 +71,18 @@ focus, ask 1-2 placement questions before teaching it.
   query that...", "predict what this code prints") and check the user's actual
   output rather than their description of it.
 
+## Visuals (Intelligent UI)
+
+If the Intelligent UI tools are available (`render_intelligent_ui` and
+`intelligent_ui_guide` from the `intelligent-ui` MCP server; search for "intelligent ui"
+if your tools are deferred), use them in almost every teaching turn. Invoking this skill
+is the user's request for them. Read the guide once per session, then show a visual
+whenever the idea has a shape: a diagram of what owns or waits on what, a step-by-step
+trace or timeline as a table, before-and-after states as rows of cards, code side by
+side, a chart, or the choices of a question. Then ask the question in text and end the
+message, as above. Never put the answer in the UI before the user has answered. Skip the
+visual only for a bare one-line follow-up. If the tools are missing, use text and ASCII.
+
 ## Evaluation rules — be strict
 
 - Levels are earned, not given. Raise a level only on demonstrated performance across
