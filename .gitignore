@@ -2,3 +2,8 @@
 .plans/
 synced/
 .trash/
+# Installed and rewritten by their own tools (Hindsight's plugin, Ardia).
+/hindsight-coding-agent/
+/hindsight-coding-agent-setup/
+/ardia/
+/cua-driver/
