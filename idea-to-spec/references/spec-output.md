@@ -22,7 +22,10 @@ Four sections, in this order. Add an extra only when the change needs it, and ne
 - Non-goal or constraint? A non-goal is work we won't do (breaking it adds something nobody asked for). A constraint is a rule the work must obey (breaking it damages something that already works). "Don't touch the mobile app" is a non-goal; "old mobile clients keep working" is a constraint.
 
 **3. Constraints**
-- **Invariants:** what must stay true while the work happens, including behavior left unchanged on purpose. A table of invariant, where it is enforced or detected, machine or human. Cite the project's existing invariants by ID ("must still satisfy N-1"); never copy their text. An existing invariant this change breaks is said out loud and updated where it lives.
+- **Invariants:** what must stay true while this change is built, including behavior left unchanged on purpose. They end with this change. A table of invariant, where it is enforced or detected, machine or human.
+  - State the result, not the method: "recordings never leave the device", not "no network sockets".
+  - A limit that holds only for the current stage is marked temporary, with what ends it. If it is really scope ("no audio yet"), it is a deferred non-goal, not an invariant.
+  - If this change would break a promise in the project's `AGENTS.md`, say so and get the user's decision.
 - **Stop and ask / left to the agent:** when to halt and report, and which choices are explicitly the building agent's.
 - **Extras**, only when the change needs them:
   - **Compatibility** (existing callers, users, or data): the posture, plus a Surface / Before / After table.
@@ -30,12 +33,20 @@ Four sections, in this order. Add an extra only when the change needs it, and ne
   - **Entrypoints** (new or changed): each one's refusals, edge cases as worked examples, and the single owner of each irreversible effect.
   - **Ordering and cutover** (a sequence matters): the order, what breaks if it is compressed, and rollback.
   - **Stopping rules** (anything that retries, loops, or spends): trigger, terminal states, and caps, each checked against the real timeout, rate limit, or memory limit it must fit, with its source.
-  - **Promote on merge** (a lasting rule or decision): new invariants for the project's invariants list with an ID, and decisions as ADRs, in the same PR.
+  - **Lasting promises** (rare, and only ones the user confirmed): one line each for the project's `AGENTS.md`, added in the same PR. Each states a result, and only the user can change or remove it.
 
 **4. Proof**
 - **Verifies on:** the services and environments the checks run against, and any environment or helper to set up first.
 - A table of #, proves, surface, check, where it runs, pass signal.
 - Every check must pass to merge. Pass means every step shows its stated result; anything else fails the step. Its fixture can actually be seeded, and it never silently skips. Add an **After deploy** list only if the user decided on one, including when it stops.
+
+## What outlives the spec
+
+Don't create or add to ADRs or a project-wide invariants list, unless the repo's own rules require them. They go stale, and agents then work around rules that no longer apply.
+
+- The reasons behind a decision go in the spec and the PR.
+- A rule worth keeping that a type, test or lint can check goes there. It checks the result, never the method or a temporary limit.
+- A lasting promise goes in `AGENTS.md`, as above.
 
 ## Writing rules
 
