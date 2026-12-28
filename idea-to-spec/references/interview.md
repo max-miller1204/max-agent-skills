@@ -21,7 +21,7 @@ For each entrypoint the change adds or touches (route, command, webhook, event, 
 
 ## Lasting or local
 
-When a new invariant or a notable decision comes up, ask whether it holds only for this change or permanently. Permanent ones go in the spec's Promote on merge block: invariants to the project's invariants list with an ID, decisions to an ADR.
+Treat every invariant and decision as local to this change, without asking. Ask about a lasting promise only when the rule protects something the user would want kept whatever gets built later, such as privacy, safety, money or data. A yes goes in the spec's Lasting promises, worded as a result. Everything else stays open: a later change that finds a better way uses it and explains why in its PR.
 
 ## Smallest product
 
