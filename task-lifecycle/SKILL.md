@@ -1,6 +1,6 @@
 ---
 name: task-lifecycle
-description: 'The default path for shipping a repo change as a reviewed and verified PR. Use when the user asks to implement, build, add, fix, or ship a non-trivial change. Also use it, in its already-built mode, when the change already exists and the user wants it reviewed, fixed and verified: "review this PR and fix what it finds", "put this branch through the loop", "check this properly and prove it works", or a follow-up where the code is already on disk. It builds the change with one builder on one branch, opens a PR, runs up to two review-and-fix rounds with Claude and Codex, verifies the change by driving the real app against a real database, and asks the user before merging. Not for a single read-through with no fixing (that is code-review).'
+description: 'The default path for shipping a repo change as a reviewed and verified PR. Use when the user asks to implement, build, add, fix, or ship a non-trivial change. Also use it, in its already-built mode, when the change already exists and the user wants it reviewed, fixed and verified: "review this PR and fix what it finds", "put this branch through the loop", "check this properly and prove it works", or a follow-up where the code is already on disk. It builds the change with one builder on one branch, opens a PR, runs one full review with Claude and Codex, fixes what a user could really hit, checks those fixes while it verifies the change by driving the real app against a real database, and asks the user before merging. Small, low-risk changes take a shorter path. Not for a single read-through with no fixing (that is code-review).'
 ---
 
 # Task lifecycle: build, review, fix, verify, ship
@@ -17,15 +17,34 @@ because it knows why the code is the way it is. Reviewers and verifiers are alwa
 a new builder only when the original is gone, and give it the branch and the open findings.
 
 ```
-build (one branch) → open PR → [review → fix] ×1–2 → [verify → fix] ×1 → confirm → (merge → deploy → live check)
+full:   build → open PR → review (two) → fix → [check the fixes + verify] → fix once → confirm → (merge → deploy → live check)
+short:  build → open PR → [review (one) + verify] → fix once → confirm → (merge → deploy → live check)
 ```
 
-There is no plan step. The builder reads the code and decides as it goes.
+Steps in brackets run at the same time. There is no plan step. The builder reads the code and decides as it goes.
 
 | The change… | Run |
 |---|---|
 | still has to be written | steps 0–7 below |
 | already exists (a PR, a branch, work on disk) | the **Already built** section, then steps 4–7 |
+
+## Short or full
+
+**The short path is for a change that obeys EVERY rule:**
+
+- it changes one behaviour, or only wording or looks, and one flow proves it (one walk through every
+  changed screen counts as one flow);
+- about 200 changed lines or fewer, not counting tests, docs and generated files;
+- nothing in authentication, access control, secrets, money, data migrations, deleting or overwriting
+  user data, or concurrency;
+- no changed contract that other callers depend on (a public API, a stored format, a shared type).
+
+Any doubt means the full path, and so does a request for a thorough review ("check this properly").
+Judge it from the ask, then again on the real diff before step 4: a change that outgrew the rules moves
+to the full path. Say which path you took and why, in one line. The short path needs no spec: a clear
+ask or issue is enough.
+
+Why: on small changes the fixed cost of two reviewers and several agents per flow is most of the wait.
 
 ## 0. Resuming
 
@@ -36,7 +55,8 @@ the record:
   branch;
 - an open PR for the branch → step 3 is done;
 - `task-lifecycle-round` stage markers in the PR comments (see `references/review-round.md`) → the
-  review rounds done. If only `stage:reviewed` exists, send that round's findings to the builder;
+  newest one says where the run stopped: `reviewed` → send its findings to the builder; `complete` →
+  step 5;
 - a `## Verified` section with real entries in the PR body → jump to step 6.
 
 Tell the user "Resuming — picking up at <step>." and go there.
@@ -58,10 +78,14 @@ returns the branch, what it built, and anything it could not finish. Keep it: fi
 **Cheap checks first, on your own machine.** Opening a PR and every push to it start CI and often an
 automatic review, so a typo the builder could catch in ten seconds must never reach them. Use the
 repo's own checks, not a guess: read `.github/workflows/` for what CI runs on a pull request, plus the
-scripts it calls (type check, lint, format check, build, tests). The builder runs every one that works
-without CI-only secrets or services, all green, before the PR opens; before each later fix push, the
-type check, lint and the tests the fix touched. A check that can't run locally is named, never
-silently skipped, and the PR body lists the commands that ran.
+scripts it calls. Before every push the builder runs, all green, the type check, lint, format check and
+the tests for the code it touched; before the PR opens, also the whole unit suite if it takes only a few
+minutes. Leave builds, packaging and end-to-end jobs that CI runs to CI, unless the change touches what
+they build or test. The PR body lists the commands that ran and what was left to CI.
+
+**The builder pushes and returns. It never waits for CI**, and it doesn't run the same suite a second
+way (again in a container, say) when CI runs it anyway. You watch CI while the next step runs. A red
+check goes to the builder with the next set of findings, or at once if nothing else is running.
 
 If it returns with work left undone, have it (or, if it is gone, a new builder on the same branch)
 finish. **Never two builders at once.** Do not review or fix before the PR.
@@ -74,15 +98,19 @@ Push the branch and open the PR (after the cheap checks above pass). The body ha
 If the repo deploys previews, check the preview before step 6. Never call a change ready while its
 preview is red without saying why.
 
-## 4. Review → fix, up to two rounds
+## 4. Review → fix, one full review
 
-Read `references/review-round.md` now.
+Read `references/review-round.md` now. On the short path, start step 5's flow at the same time as the
+one reviewer.
 
-## 5. Verify it actually works
+## 5. Verify it actually works, and check the fixes
 
-Read `references/verify-round.md` now.
+Read `references/verify-round.md` now. On the full path, start the fix check from `review-round.md` at
+the same time.
 
 ## 6. Confirm — and do not merge
+
+CI must be green on the final head first.
 
 If anything got past review and was caught later (verify, CI, the user), turn it into a proposed review
 rule: `references/rule-candidates.md`.
@@ -122,7 +150,8 @@ Use this when the change exists. Skip steps 1–3, then run 4–7 with these dif
 3. **No building.** The first agent you send to fix round 1 becomes the builder for every later fix.
    It fixes findings; it does not finish a half-built feature. If the reviewers say the change is
    incomplete, stop and offer a full run.
-4. **Bigger budgets:** up to three review rounds and two verify rounds.
+4. **Two verify rounds** instead of one. The review budget is the same: one full review, then a check of
+   the fixes. Do another full review only when the user asks for one.
 
 ## Keep the user informed
 
