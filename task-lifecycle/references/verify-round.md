@@ -30,8 +30,8 @@ is not on. It still reads the result back independently (the rows, the logs, the
 that raw evidence; read it before you accept the verdict.
 
 **Route on the checker's verdict, never on the verifier's claim.** Running the verifier on a different
-model from the builder (for example Codex, `codex exec` at high reasoning effort) catches more,
-because it does not share the builder's blind spots. If the verifier cannot run, record
+model from the builder (for example Codex, `codex exec -m <newest Sol>` at high reasoning effort)
+catches more, because it does not share the builder's blind spots. If the verifier cannot run, record
 `could_not_boot` and report the flow as unverified. Do not quietly swap in a weaker check.
 
 **A flow's brief names three things:** the end state the user reaches, the rows the app must write,
