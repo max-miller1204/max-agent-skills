@@ -71,10 +71,15 @@ be fixed. Start both in one message, so they run at the same time.
 
 - **Reviewer Claude:** a fresh Claude session running a code review of the diff (for example
   `claude -p "/code-review high"` from the repo). It tags each finding `Important`, `Nit` or `Pre-existing`.
-- **Reviewer Codex:** a fresh `codex exec` with its own review prompt: review the diff for real
-  defects, tag each `[Important]` (this change breaks something; must fix), `[Nit]` (real, minor) or
+- **Reviewer Codex:** a fresh `codex exec -m <newest Sol>` with its own review prompt: review
+  the diff for real defects, tag each `[Important]` (this change breaks something; must fix), `[Nit]` (real, minor) or
   `[Pre-existing]` (already broken on the base, not this change's doing), or answer `CLEAN`. Do not give Codex
   the Claude prompt.
+
+**Every Codex agent this skill starts runs on the newest GPT Sol model**, never on the default, which
+can be Astra and uses up the user's plan much faster. The newest is the `gpt-<version>-sol` with the
+highest version in `codex debug models` (in T3, see `t3.md`). If no Sol model is available, treat Codex
+as unavailable. Only the user can choose another model.
 
 If a provider is unavailable, tell the user and continue with the other one. A missing reviewer is a
 stated degradation, never a silent drop.

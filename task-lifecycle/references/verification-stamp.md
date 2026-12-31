@@ -6,7 +6,7 @@ were proven and which were not. `none` is a value, never a missing line.
 ```
 Fix refund rounding in calculateRefund()
 
-Verified: checks, /code-review, codex, verify
+Verified: checks, review, verify
 ```
 
 ```
@@ -17,10 +17,13 @@ Verified: none
 
 ## What goes on the line
 
-What ran **and passed**, comma separated: `checks` (the local checks CI runs, all green), each reviewer
-that ran with no `Important` finding left open (a `Nit` or a filed `Pre-existing` is fine) (`/code-review`, `codex`), and the verify step when every flow
-passed (`verify`). Something that ran and did not pass is
-left off, and the PR says why. Nothing ran or passed: `Verified: none`. Never round up.
+What ran **and passed**, comma separated: `checks` (the local checks CI runs, all green), `review` (every
+reviewer the path calls for ran, with no `Important` finding left open; a `Nit` or a filed `Pre-existing`
+is fine), and `verify` (every flow passed). Something that ran and did not pass is left off, and the PR
+says why. Nothing ran or passed: `Verified: none`. Never round up.
+
+Never name a model, an agent or a review tool in a commit message. Many repos reject such names, and a
+bad merge message turns CI red on the default branch, where only a rewrite of its history removes it.
 
 - **A builder commit:** `Verified: checks` if it ran them, else `Verified: none`.
 - **The squash commit on the default branch:** the final line, written by you. A squash merge keeps only
